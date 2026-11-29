@@ -5,7 +5,76 @@ comet_a = 17.834;
 comet_e = 0.96714;
 comet_T = 75.32;
 
-%1
+%2
 
-g = @(E,e,M) E - e*(sin(E)) - M;
+%fixed point
+M = 0.3;
+tol = 10^(-10);
+for e = [0.1 0.5 0.9 0.967]
+g = @(E) M + e*(sin(E));
+fixedpoint(g,M,tol,1000);
+end
+
+M = 0.01;
+e = 0.967;
+g = @(E) M + e*(sin(E));
+fixedpoint(g,M,tol,1000);
+
+%3
+
+%newton
+M = 3;
+for e = [0.1 0.5 0.9 0.967]
+g = @(E) E - e*(sin(E)) - M;
+dg = @(E) 1 - e*(cos(E));
+newton(g,dg,M,tol,1000)
+end
+
+for e = [0.1 0.5 0.9 0.967]
+g = @(E) E - e*(sin(E)) - M;
+dg = @(E) 1 - e*(cos(E));
+newton(g,dg,pi,tol,1000)
+end
+
+M = 0.01;
+e = 0.967;
+g = @(E) E - e*(sin(E)) - M;
+dg = @(E) 1 - e*(cos(E));
+newton(g,dg,M,tol,1000);
+
+M = 0.01;
+e = 0.967;
+g = @(E) E - e*(sin(E)) - M;
+dg = @(E) 1 - e*(cos(E));
+newton(g,dg,pi,tol,1000);
+
+%4
+
+%bisection method
+M = 3;
+tol = 10^(-10);
+for e = [0.1 0.5 0.9 0.967]
+g = @(E) E - e*(sin(E)) - M;
+bisect(g, M - e, M + e,tol,1000);
+end
+
+M = 0.01;
+e = 0.967;
+g = @(E) E - e*(sin(E)) - M;
+bisect(g, M - e, M + e,tol,1000);
+
+%secant method
+M = 3;
+tol = 10^(-10);
+for e = [0.1 0.5 0.9 0.967]
+g = @(E) E - e*(sin(E)) - M;
+secant(g, M - e, M + e,tol,1000);
+end
+
+M = 0.01;
+e = 0.967;
+g = @(E) E - e*(sin(E)) - M;
+secant(g, M - e, M + e,tol,1000);
+
+%5
 
