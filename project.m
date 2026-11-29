@@ -78,3 +78,10 @@ secant(g, M - e, M + e,tol,1000);
 
 %5
 
+for t = 0:75
+[x,y,r,v] = halley(t);
+plot(x,y)
+end
+
+%5a
+
