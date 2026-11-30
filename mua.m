@@ -1,15 +1,16 @@
-function [x, y, r, v] = mua(t)
-
+function [x,y,r,v,H,n] = mua(t)
 e = 1.2;
 a = 1.28;
+M = sqrt(4*pi^2/a^3)*t;
 
-M = sqrt( (4*pi^2)/(a^3) ) * t;
-g = @(H) H - sinh(H) + M;
-dg = @(H) 1 - cosh(H);
-H0 = asinh(M/e);
-H = newton(g,dg,H0,10^(-10),1000);
+g = @(H) e*sinh(H)-H-M;
+dg = @(H) e*cosh(H)-1;
+[H,flag,history] = newton(g,dg,asinh(M/e),1e-10,1000);
+assert(flag == 0,'Hyperbolic Kepler solve failed.')
+n = numel(history)-1;
 
-x = a*(cos(H) - e);
-y = (a*(1 - e^2)^(1/2))*sin(H);
-r = a * (e * cosh(H) - 1 );
-v = (sqrt( 4 * pi^2 * ((2/r) - (1/a)))) * 4.740;
+x = a*(e-cosh(H));
+y = a*sqrt(e^2-1)*sinh(H);
+r = a*(e*cosh(H)-1);
+v = 4.740*sqrt(4*pi^2*(2/r+1/a));
+end

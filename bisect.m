@@ -1,29 +1,39 @@
-function [p,flag] = bisect(fun,a,b,tol,maxIt)
-%% This is a more robust version of Bisection Method than bisect1.m
+function [p,flag,history] = bisect(fun,a,b,tol,maxIt)
+fa = fun(a);
+fb = fun(b);
+flag = 1;
+history = zeros(0,1);
+p = (a+b)/2;
 
-flag = 1; % Use a flag to tell if the output is reliable
-if fun(a)*fun(b) > 0 % Check f(a) and f(b) have different sign
-    error('f(a) and f(b) must have different signs');
+if fa == 0
+    p = a;
+    history = p;
+    flag = 0;
+    return
+elseif fb == 0
+    p = b;
+    history = p;
+    flag = 0;
+    return
+elseif sign(fa) == sign(fb)
+    error('The endpoints must bracket a root.')
 end
-
-disp('Bisection Methods')
-disp('--------------------------------------------------------------')
-disp(' n    a_n            b_n            p_n            f(p_n)')
-disp('--------------------------------------------------------------')
 
 for n = 1:maxIt
     p = (a+b)/2;
-    FA = fun(a);
-    FP = fun(p);    
-    fprintf('%2d   % .9f   % .9f   % .9f   % .9f\n',n,a,b,p,fun(p));
-    if abs(FP) <= 10^(-15) || (b-a)/2 < tol 
-        flag = 0; % flag down, the result is reliable.
-        break; % Break out the for loop.
+    fp = fun(p);
+    history(end+1,1) = p;
+
+    if fp == 0 || (b-a)/2 < tol
+        flag = 0;
+        return
+    end
+
+    if sign(fp) == sign(fa)
+        a = p;
+        fa = fp;
     else
-        if FA*FP > 0
-            a = p;
-        else
-            b = p;
-        end
-    end    
+        b = p;
+    end
+end
 end

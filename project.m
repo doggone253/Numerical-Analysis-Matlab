@@ -5,138 +5,144 @@ comet_a = 17.834;
 comet_e = 0.96714;
 comet_T = 75.32;
 
-%2
+% Parts 2-4
+cases = [0.30 0.10;
+    0.30 0.50;
+    0.30 0.90;
+    0.30 0.967;
+    0.01 0.967;
+    0.01 0.99;
+    0.05 0.99;
+    0.10 0.99];
 
-%fixed point
-M = 0.3;
-tol = 10^(-10);
-for e = [0.1 0.5 0.9 0.967]
-g = @(E) M + e*(sin(E));
-fixedpoint(g,M,tol,1000);
+tol = 1e-10;
+traceTol = 1e-14;
+maxIt = 1000;
+counts = zeros(size(cases,1),5);
+
+for i = 1:size(cases,1)
+    M = cases(i,1);
+    e = cases(i,2);
+    g = @(E) E-e*sin(E)-M;
+    dg = @(E) 1-e*cos(E);
+    phi = @(E) M+e*sin(E);
+
+    %Calclating a reference E to a higher tolerance at each case
+    [Eref,flag] = bisect(g,M-e,M+e,1e-15,maxIt);
+
+    [~,~,F]   = fixedpoint(phi,M,traceTol,maxIt);
+    [~,~,NM]  = newton(g,dg,M,traceTol,maxIt);
+    [~,~,Npi] = newton(g,dg,pi,traceTol,maxIt);
+    [~,~,B]   = bisect(g,M-e,M+e,traceTol,maxIt);
+    [~,~,S]   = secant(g,M-e,M+e,traceTol,maxIt);
+
+    % Part 2, measuring the change between consecutive iterations
+    if i <= 5
+        steps = find(abs(diff(F)) < tol,1);
+        fprintf('Fixed point M=%.2f, e=%.3f, steps=%d, local factor=%.5f\n',M,e,steps,abs(e*cos(Eref)));
+    end
+
+    % Part 3, measuring error against the reference root
+    histories = {NM,Npi};
+    for j = 1:2
+        E = histories{j};
+        err = abs(E-Eref);
+        Q = nan(size(err));
+        k = find(err(2:end) > 5e-15 & err(1:end-1) > 0);
+        Q(k) = err(k+1)./err(k).^2;
+
+        fprintf('\nNewton M=%.2f, e=%.3f, E0=%.8f\n',M,e,E(1));
+        disp(table((0:numel(E)-1)',E,err,Q,'VariableNames',{'Iteration','E','AbsError','QuadraticRatio'}))
+    end
+
+    % Part 4, counting evaluations through the first accurate estimate
+    hit = @(history) find(abs(history-Eref) < tol,1);
+    counts(i,:) = [hit(F)-1, hit(NM)-1, hit(Npi)-1, hit(B)+2, hit(S)-1];
 end
+fprintf('\nPart 4 - Function and derivative evaluation counts\n');
+disp(array2table([cases,counts], 'VariableNames',{'M','e','PhiCalls','NewtonM_Each','NewtonPi_Each','Bisect_g','Secant_g'}))
 
-M = 0.01;
-e = 0.967;
-g = @(E) M + e*(sin(E));
-fixedpoint(g,M,tol,1000);
+% Part 5
+b = comet_a*sqrt(1-comet_e^2);
+Eplot = linspace(0,2*pi,1000);
+[xYear,yYear] = arrayfun(@halley,0:floor(comet_T));
 
-%3
-
-%newton
-
-%This is the exact e for use in calculating error
-M = 3;
-g = @(E) E - e*(sin(E)) - M;
-dg = @(E) 1 - e*(cos(E));
-exact_E = newton(g,dg,M,10^(-300),10000000);
-exact_E;
-
-
-M = 3;
-for e = [0.1 0.5 0.9 0.967]
-g = @(E) E - e*(sin(E)) - M;
-dg = @(E) 1 - e*(cos(E));
-%newton(g,dg,M,tol,1000)
-abs(exact_E - newton(g,dg,M,tol,1000))
-end
-
-for e = [0.1 0.5 0.9 0.967]
-g = @(E) E - e*(sin(E)) - M;
-dg = @(E) 1 - e*(cos(E));
-%newton(g,dg,pi,tol,1000)
-abs(exact_E - newton(g,dg,pi,tol,1000))
-end
-
-M = 0.01;
-e = 0.967;
-g = @(E) E - e*(sin(E)) - M;
-dg = @(E) 1 - e*(cos(E));
-newton(g,dg,M,tol,1000);
-
-M = 0.01;
-e = 0.967;
-g = @(E) E - e*(sin(E)) - M;
-dg = @(E) 1 - e*(cos(E));
-newton(g,dg,pi,tol,1000);
-
-%4
-
-%bisection method
-M = 3;
-tol = 10^(-10);
-for e = [0.1 0.5 0.9 0.967]
-g = @(E) E - e*(sin(E)) - M;
-bisect(g, M - e, M + e,tol,1000);
-end
-
-M = 0.01;
-e = 0.967;
-g = @(E) E - e*(sin(E)) - M;
-bisect(g, M - e, M + e,tol,1000);
-
-%secant method
-M = 3;
-tol = 10^(-10);
-for e = [0.1 0.5 0.9 0.967]
-g = @(E) E - e*(sin(E)) - M;
-secant(g, M - e, M + e,tol,1000);
-end
-
-M = 0.01;
-e = 0.967;
-g = @(E) E - e*(sin(E)) - M;
-secant(g, M - e, M + e,tol,1000);
-
-%5
-
-figure; 
+figure
+plot(comet_a*(cos(Eplot)-comet_e),b*sin(Eplot))
 hold on
-for t = 0:75
-    [x, y, ~, ~] = halley(t);
-    plot(x, y, 'o')
-end
-hold off
-%did NOT expect that to work lol looks awesome lowkey
+plot(xYear,yYear,'o')
+axis equal
+grid on
+xlabel('x (AU)')
+ylabel('y (AU)')
+legend('Orbit','Yearly positions')
 
-%5a
-[x,y,r,v] = halley(0);
-fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
+ellipseError = max(abs(((xYear+comet_a*comet_e)/comet_a).^2 + (yYear/b).^2-1));
+fprintf('\nPart 5 - Orbit verification\n');
+fprintf('Maximum ellipse equation error = %.3e\n',ellipseError)
 
-halley(comet_T/2);
-fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
+epoch = datetime(1986,2,9);
+as_of = datetime('today');
+days_per_year = 365.25;
+t_today = days(as_of-epoch)/days_per_year;
 
-halley(40.8301);
-fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
+[~,~,rPeri,vPeri]   = halley(0);
+[~,~,rAph,vAph]     = halley(comet_T/2);
+[~,~,rToday,vToday] = halley(t_today);
 
-%6
+fprintf('\nPart 5(a) - Distance from the Sun and speed\n');
+fprintf('Perihelion  r = %.8f AU, v = %.8f km/s\n',rPeri,vPeri)
+fprintf('Aphelion    r = %.8f AU, v = %.8f km/s\n',rAph,vAph)
+fprintf('Today       r = %.8f AU, v = %.8f km/s\n',rToday,vToday)
 
+next_peri = comet_T*(floor(t_today/comet_T)+1);
+next_aph = comet_T/2 + comet_T*(floor((t_today-comet_T/2)/comet_T)+1);
+passages = epoch+days(days_per_year*[next_peri,next_aph]);
+passages.Format = 'yyyy-MM-dd';
+fprintf('\nPart 5(b) - Next passage dates\n');
+fprintf('Next perihelion %s\nNext aphelion %s\n',char(passages(1)),char(passages(2)))
+
+%Part 6
+
+fprintf('\nPart 6 - Neptune and 1 AU crossings\n');
 neptune_distance = 30.07;
 g = @(t) halleyDistance(t) - neptune_distance;
-neptune_outbound = secant(g,10,30,tol,1000);
-neptune_inbound = secant(g,50,70,tol,1000);
+neptune_outbound = secant(g,10,30,tol,maxIt);
+neptune_inbound = secant(g,50,70,tol,maxIt);
 fprintf('outbound = %.12f, inbound = %.12f\n', neptune_outbound, neptune_inbound);
 
 g = @(t) halleyDistance(t) - 1;
-outbound = secant(g,0,1, tol,1000);
-inbound = secant(g,75,75.1, tol,1000);
+outbound = secant(g,0,1, tol,maxIt);
+inbound = secant(g,75,comet_T, tol,maxIt);
 fprintf('AU increase past 1 at %.12f, AU decrease below 1 at %.12f\n', outbound, inbound);
-days_within_1AU = 365.25 * comet_T * (1 - (inbound-outbound)/comet_T);
+days_within_1AU = days_per_year*(outbound+comet_T-inbound);
+fprintf('Time within 1 AU = %.8f days\n',days_within_1AU)
 
-%7
+neptune_dates = epoch+days(days_per_year*[neptune_outbound,neptune_inbound]);
+neptune_dates.Format = 'yyyy-MM-dd';
+fprintf('Neptune outbound %s, inbound %s\n',char(neptuneDates(1)),char(neptuneDates(2)))
 
-e = 1.2;
-a = 1.28;
+R = [neptune_distance,1];
+Eout = acos((1-R/comet_a)/comet_e);
+t_out_exact = comet_T/(2*pi)*(Eout-comet_e*sin(Eout));
+t_in_exact = comet_T-t_out_exact;
+
+fprintf('Neptune max time error = %.3e yr\n',max(abs([neptune_outbound-t_out_exact(1),neptune_inbound-t_in_exact(1)])))
+fprintf('1 AU max time error = %.3e yr\n',max(abs([outbound-t_out_exact(2),inbound-t_in_exact(2)])))
+
+%Part 7
+mean_motion = sqrt(4*pi^2/1.28^3);
+
+fprintf('\nPart 7 - Hyperbolic Kepler equation\n');
 for M = [0.5, 1, 2, 5, 10]
-g = @(H) H - sinh(H) + M;
-dg = @(H) 1 - cosh(H);
-H0 = asinh(M/e);
-r = a * (e * newton(g,dg,H0,tol,1000) - 1 );
+    [~,~,r,~,H,n] = mua(M/mean_motion);
+    fprintf('M=%4.1f  H=%.10f  r=%.8f AU  updates=%d\n',M,H,r,n)
 end
 
-figure; 
-hold on
-for t = -3:3
-    [~, ~, r, ~] = mua(t);
-    plot(t, r, 'o')
-end
-hold off
+t = linspace(-3,3,301);
+[~,~,rPlot] = arrayfun(@mua,t);
+figure
+plot(t,rPlot)
+grid on
+xlabel('Years from perihelion')
+ylabel('Distance from Sun (AU)')
