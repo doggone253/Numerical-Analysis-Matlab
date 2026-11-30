@@ -104,3 +104,8 @@ fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
 halley(T/2);
 fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
 
+halley(40.8301);
+fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
+
+%6
+
