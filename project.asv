@@ -109,18 +109,30 @@ halley(40.8301);
 fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
 
 %6
+
 neptune_distance = 30.07;
-g = @(t) t - (halleyDistance(t) - neptune_distance);
-neptune_outbound = fixedpoint(g,40,tol,1000);
-g = @(t) t + (halleyDistance(t) - neptune_distance);
-neptune_inbound = fixedpoint(g,60,tol,1000);
+g = @(t) halleyDistance(t) - neptune_distance;
+neptune_outbound = secant(g,10,30,tol,1000);
+neptune_inbound = secant(g,50,70,tol,1000);
 fprintf('outbound = %.12f, inbound = %.12f\n', neptune_outbound, neptune_inbound);
 
-%super broken
 g = @(t) halleyDistance(t) - 1;
 outbound = secant(g,0,1, tol,1000);
 inbound = secant(g,75,75.1, tol,1000);
 fprintf('AU increase past 1 at %.12f, AU decrease below 1 at %.12f\n', outbound, inbound);
-d_within_1AU = 365.25 * comet_T * (1 - (inbound-outbound)/comet_T);
+days_within_1AU = 365.25 * comet_T * (1 - (inbound-outbound)/comet_T);
 
 %7
+
+e = 1.2;
+a = 1.28;
+figure; 
+hold on
+for M = [0.5, 1, 2, 5, 10]
+g = @(H) H - sinh(H) + M;
+dg = @(H) 1 - cosh(H);
+H0 = asinh(M/e);
+r = a * (e * newton(g,dg,H0,tol,1000) - 1 );
+end
+hold off
+

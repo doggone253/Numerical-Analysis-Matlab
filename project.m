@@ -123,3 +123,20 @@ fprintf('AU increase past 1 at %.12f, AU decrease below 1 at %.12f\n', outbound,
 days_within_1AU = 365.25 * comet_T * (1 - (inbound-outbound)/comet_T);
 
 %7
+
+e = 1.2;
+a = 1.28;
+for M = [0.5, 1, 2, 5, 10]
+g = @(H) H - sinh(H) + M;
+dg = @(H) 1 - cosh(H);
+H0 = asinh(M/e);
+r = a * (e * newton(g,dg,H0,tol,1000) - 1 );
+end
+
+figure; 
+hold on
+for t = -3:3
+    [~, ~, r, ~] = mua(t);
+    plot(t, r, 'o')
+end
+hold off
