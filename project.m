@@ -23,17 +23,27 @@ fixedpoint(g,M,tol,1000);
 %3
 
 %newton
+
+M = 3;
+g = @(E) E - e*(sin(E)) - M;
+dg = @(E) 1 - e*(cos(E));
+exact_E = newton(g,dg,M,10^(-300),10000000);
+exact_E;
+
+
 M = 3;
 for e = [0.1 0.5 0.9 0.967]
 g = @(E) E - e*(sin(E)) - M;
 dg = @(E) 1 - e*(cos(E));
-newton(g,dg,M,tol,1000)
+%newton(g,dg,M,tol,1000)
+abs(exact_E - newton(g,dg,M,tol,1000))
 end
 
 for e = [0.1 0.5 0.9 0.967]
 g = @(E) E - e*(sin(E)) - M;
 dg = @(E) 1 - e*(cos(E));
-newton(g,dg,pi,tol,1000)
+%newton(g,dg,pi,tol,1000)
+abs(exact_E - newton(g,dg,pi,tol,1000))
 end
 
 M = 0.01;
@@ -78,10 +88,19 @@ secant(g, M - e, M + e,tol,1000);
 
 %5
 
+figure; 
+hold on
 for t = 0:75
-[x,y,r,v] = halley(t);
-plot(x,y)
+    [x, y, r, v] = halley(t);
+    plot(x, y, 'o')
 end
+hold off
+%did NOT expect that to work lol looks awesome lowkey
 
 %5a
+[x,y,r,v] = halley(0);
+fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
+
+halley(T/2);
+fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
 
