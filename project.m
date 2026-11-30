@@ -24,6 +24,7 @@ fixedpoint(g,M,tol,1000);
 
 %newton
 
+%This is the exact e for use in calculating error
 M = 3;
 g = @(E) E - e*(sin(E)) - M;
 dg = @(E) 1 - e*(cos(E));
@@ -91,7 +92,7 @@ secant(g, M - e, M + e,tol,1000);
 figure; 
 hold on
 for t = 0:75
-    [x, y, r, v] = halley(t);
+    [x, y, ~, ~] = halley(t);
     plot(x, y, 'o')
 end
 hold off
@@ -101,7 +102,7 @@ hold off
 [x,y,r,v] = halley(0);
 fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
 
-halley(T/2);
+halley(comet_T/2);
 fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
 
 halley(40.8301);
@@ -109,3 +110,16 @@ fprintf('distance: %.12f  velocity: %.12f\n',[r,v])
 
 %6
 
+neptune_distance = 30.07;
+g = @(t) halleyDistance(t) - neptune_distance;
+neptune_outbound = secant(g,10,30,tol,1000);
+neptune_inbound = secant(g,50,70,tol,1000);
+fprintf('outbound = %.12f, inbound = %.12f\n', neptune_outbound, neptune_inbound);
+
+g = @(t) halleyDistance(t) - 1;
+outbound = secant(g,0,1, tol,1000);
+inbound = secant(g,75,75.1, tol,1000);
+fprintf('AU increase past 1 at %.12f, AU decrease below 1 at %.12f\n', outbound, inbound);
+days_within_1AU = 365.25 * comet_T * (1 - (inbound-outbound)/comet_T);
+
+%7
