@@ -120,7 +120,7 @@ fprintf('Time within 1 AU = %.8f days\n',days_within_1AU)
 
 neptune_dates = epoch+days(days_per_year*[neptune_outbound,neptune_inbound]);
 neptune_dates.Format = 'yyyy-MM-dd';
-fprintf('Neptune outbound %s, inbound %s\n',char(neptuneDates(1)),char(neptuneDates(2)))
+fprintf('Neptune outbound %s, inbound %s\n',char(neptune_dates(1)),char(neptune_dates(2)))
 
 R = [neptune_distance,1];
 Eout = acos((1-R/comet_a)/comet_e);
