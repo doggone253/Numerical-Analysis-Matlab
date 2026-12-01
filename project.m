@@ -146,3 +146,38 @@ plot(t,rPlot)
 grid on
 xlabel('Years from perihelion')
 ylabel('Distance from Sun (AU)')
+
+% Part 8b
+
+fprintf('\nPart 8b - Another body\n');
+
+%I'm doing the astroid Icarus
+icarus_a = 1.078;
+icarus_e = 0.8269;
+icarus_b = icarus_a*sqrt(1-icarus_e^2);
+icarus_T = 1.12;
+%[xYear,yYear] = arrayfun(@icarus,0:0.1:floor(icarus_T));
+
+figure;
+hold on
+axis equal
+grid on
+xlabel('x (AU)')
+ylabel('y (AU)')
+plot(icarus_a*(cos(Eplot)-icarus_e),icarus_b*sin(Eplot), color = "black")
+plot(0,0,'o', color = '#FFAA00');
+plot(0.387*cos(Eplot),0.387*sin(Eplot), color = "#828282")
+plot(0.723*cos(Eplot),0.723*sin(Eplot), color = "#FFC57D")
+plot(cos(Eplot),sin(Eplot), color = "b")
+plot(1.524*cos(Eplot),1.524*sin(Eplot), color = "r")
+%plot(xYear,yYear,'o')
+legend('Icarus','Sun','Mercury','Venus','Earth','Mars')
+hold off
+
+g = @(t) icarusDistance(t) - 1;
+outbound = secant(g,0,0.5, tol,maxIt);
+inbound = secant(g,0.5,icarus_T, tol,maxIt);
+fprintf('AU increase past 1 at %.12f, AU decrease below 1 at %.12f\n', outbound, inbound);
+days_within_1AU = days_per_year*(outbound+icarus_T-inbound);
+fprintf('Time within 1 AU = %.8f days\n',days_within_1AU)
+
